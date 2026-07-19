@@ -10,11 +10,13 @@ import { register } from "../services/authService";
 function Register() {
 
   const navigate = useNavigate();
-  
+
   const [form, setForm] = useState({
     name: "",
     email: "",
     password: "",
+    role: "user",
+    adminCode: "",
   });
 
   const handleChange = (e) => {
@@ -23,38 +25,38 @@ function Register() {
       [e.target.name]: e.target.value,
     });
   };
-  
+
   const handleSubmit = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  try {
-    const deviceInfo = await getDeviceInfo();
+    try {
+      const deviceInfo = await getDeviceInfo();
 
-    console.log("Sending to backend:", {
-  ...form,
-  deviceInfo,
-});
+      console.log("Sending to backend:", {
+        ...form,
+        deviceInfo,
+      });
 
-    // Later we'll send this to the backend
-    await register({
-  ...form,
-  deviceInfo,
-});
+      await register({
+        ...form,
+        deviceInfo,
+      });
 
-    alert("Registration Successful");
+      alert("Registration Successful");
 
-    navigate("/passkey/setup", {
-      state: {
-        email: form.email,
-      },
-    });
+      navigate("/passkey/setup", {
+        state: {
+          email: form.email,
+        },
+      });
 
-  } catch (error) {
-    alert(
-      error.response?.data?.message || "Registration Failed"
-    );
-  }
-};
+    } catch (error) {
+      alert(
+        error.response?.data?.message || "Registration Failed"
+      );
+    }
+  };
+
   return (
     <AuthLayout
       title="Create Account"
@@ -85,6 +87,25 @@ function Register() {
           value={form.password}
           onChange={handleChange}
         />
+
+        <select
+          name="role"
+          value={form.role}
+          onChange={handleChange}
+          className="w-full bg-slate-900 border border-slate-700 text-white rounded-lg px-4 py-3 mt-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="user">Register as User</option>
+          <option value="admin">Register as Admin</option>
+        </select>
+
+        {form.role === "admin" && (
+          <Input
+            name="adminCode"
+            placeholder="Admin Invite Code"
+            value={form.adminCode}
+            onChange={handleChange}
+          />
+        )}
 
         <Button type="submit">
           Register

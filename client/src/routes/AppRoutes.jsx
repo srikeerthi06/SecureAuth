@@ -18,6 +18,7 @@ import Passkeys from "../pages/Passkeys";
 import LoginHistory from "../pages/LoginHistory";
 import RecoverySetup from "../pages/RecoverySetup";
 import RecoveryVerify from "../pages/RecoveryVerify";
+import Sessions from "../pages/Sessions";
 
 function AppRoutes() {
   return (
@@ -87,6 +88,14 @@ function AppRoutes() {
   element={
     <ProtectedRoute>
       <LoginHistory />
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/sessions"
+  element={
+    <ProtectedRoute>
+      <Sessions />
     </ProtectedRoute>
   }
 />

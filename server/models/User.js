@@ -67,16 +67,19 @@ import mongoose from "mongoose";
         default: Date.now,
     },
 },
-    passkeys: [
-      {
-        credentialID: String,
-        publicKey: Buffer,
-        counter: Number,
-        transports: [String],
-        deviceType: String,
-        backedUp: Boolean,
-      },
-    ],
+    passkeys: {
+      type: [
+        {
+          credentialID: String,
+          publicKey: Buffer,
+          counter: Number,
+          transports: [String],
+          deviceType: String,
+          backedUp: Boolean,
+        },
+      ],
+      default: [],
+    },
     recoveryQuestions: [
   {
     question: {

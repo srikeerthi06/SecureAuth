@@ -1,13 +1,19 @@
+import jwt from "jsonwebtoken";
+import User from "../models/User.js";
+import Session from "../models/Session.js";
+import { v4 as uuidv4 } from "uuid";
+import { parseUserAgent } from "../utils/parseUserAgent.js";
+import { reverseGeocode } from "../utils/reverseGeocode.js";
 import {
   generateRegistrationOptions,
   verifyRegistrationResponse,
   generateAuthenticationOptions,
   verifyAuthenticationResponse,
 } from "@simplewebauthn/server";
-
-import jwt from "jsonwebtoken";
-import User from "../models/User.js";
 import { rpName, rpID, origin } from "../utils/passkeyConfig.js";
+
+console.log("✅ passkeyController.js LOADED");
+
 export const registerOptions = async (req, res) => {
   try {
     const { email } = req.body;
@@ -21,24 +27,25 @@ export const registerOptions = async (req, res) => {
       });
     }
 
+    const excludeCredentials = (user.passkeys || [])
+      .filter((passkey) => passkey && passkey.credentialID)
+      .map((passkey) => ({
+        id: passkey.credentialID,
+        transports: passkey.transports || [],
+      }));
+
     const options = await generateRegistrationOptions({
       rpName,
       rpID,
-
       userID: new TextEncoder().encode(user._id.toString()),
       userName: user.email,
-
       attestationType: "none",
-
       authenticatorSelection: {
+        authenticatorAttachment: undefined,
         residentKey: "preferred",
         userVerification: "preferred",
       },
-
-      excludeCredentials: user.passkeys.map((passkey) => ({
-        id: passkey.credentialID,
-        transports: passkey.transports,
-    })),
+      excludeCredentials: excludeCredentials,
     });
 
     user.currentChallenge = options.challenge;
@@ -47,17 +54,30 @@ export const registerOptions = async (req, res) => {
     res.json(options);
 
   } catch (error) {
-    console.error(error);
+    console.error("Error generating registration options:", error);
 
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Failed to generate registration options: " + error.message,
     });
   }
 };
+
 export const registerVerify = async (req, res) => {
   try {
-    const { email, response } = req.body;
+    const { email, response, origin: clientOrigin } = req.body;
+
+    console.log("=== Registration Verification Started ===");
+    console.log("Email:", email);
+    console.log("Response received:", !!response);
+    console.log("Client Origin:", clientOrigin);
+
+    if (!email || !response) {
+      return res.status(400).json({
+        success: false,
+        message: "Email and response are required",
+      });
+    }
 
     const user = await User.findOne({ email });
 
@@ -68,28 +88,70 @@ export const registerVerify = async (req, res) => {
       });
     }
 
-  console.log("Request Body:", req.body);
-console.log("Response:", response);
+    if (!user.currentChallenge) {
+      return res.status(400).json({
+        success: false,
+        message: "No registration challenge found. Please request registration options first.",
+      });
+    }
 
-const verification = await verifyRegistrationResponse({
-  response,
-  expectedChallenge: user.currentChallenge,
-  expectedOrigin: origin,
-  expectedRPID: rpID,
-});
+    if (!response.id || !response.rawId || !response.response) {
+      console.error("Invalid response structure:", response);
+      return res.status(400).json({
+        success: false,
+        message: "Invalid registration response structure",
+      });
+    }
 
-    const { verified, registrationInfo } = verification;
+    console.log("Request Body:", JSON.stringify({ email }, null, 2));
+    console.log("Expected Challenge:", user.currentChallenge);
 
-    if (verified && registrationInfo) {
-      const {
-        credential,
-        credentialDeviceType,
-        credentialBackedUp,
-      } = registrationInfo;
+    const expectedOrigin = clientOrigin || origin;
+    console.log("Expected Origin:", expectedOrigin);
+
+    try {
+      const verification = await verifyRegistrationResponse({
+        response,
+        expectedChallenge: user.currentChallenge,
+        expectedOrigin: expectedOrigin,
+        expectedRPID: rpID,
+      });
+
+      const { verified, registrationInfo } = verification;
+
+      if (!verified) {
+        console.log("Registration verification failed - verified flag is false");
+        return res.status(400).json({
+          success: false,
+          verified: false,
+          message: "Registration could not be verified",
+        });
+      }
+
+      if (!registrationInfo) {
+        console.error("No registration info returned from verification");
+        return res.status(400).json({
+          success: false,
+          message: "No registration info returned",
+        });
+      }
+
+      const { credential, credentialDeviceType, credentialBackedUp } =
+        registrationInfo;
+
+      if (!credential || !credential.id || !credential.publicKey) {
+        console.error("Invalid credential in registration info:", credential);
+        return res.status(400).json({
+          success: false,
+          message: "Invalid credential received",
+        });
+      }
+
+      const credentialIDBase64 = Buffer.from(credential.id).toString("base64");
 
       user.passkeys.push({
-        credentialID: credential.id,
-        publicKey:  Buffer.from(credential.publicKey),
+        credentialID: credentialIDBase64,
+        publicKey: Buffer.from(credential.publicKey),
         counter: credential.counter,
         transports: credential.transports || [],
         deviceType: credentialDeviceType,
@@ -97,32 +159,62 @@ const verification = await verifyRegistrationResponse({
       });
 
       user.currentChallenge = undefined;
-
       await user.save();
 
+      console.log(
+        "✅ Passkey registered successfully for user:",
+        user.email
+      );
+
+      // ===== JWT + SESSION =====
+      const tokenId = uuidv4();
+
       const token = jwt.sign(
-        { id: user._id },
+        {
+          id: user._id,
+          role: user.role,
+          tokenId,
+        },
         process.env.JWT_SECRET,
         { expiresIn: "7d" }
       );
 
+      await Session.updateMany({ user: user._id }, { isCurrent: false });
+
+      const { browser, platform } = parseUserAgent(req.headers["user-agent"]);
+
+      await Session.create({
+        user: user._id,
+        tokenId,
+        device: platform,
+        browser,
+        platform,
+        ip:
+          req.headers["x-forwarded-for"]?.split(",")[0] ||
+          req.socket.remoteAddress,
+        location: "Unknown",
+        isCurrent: true,
+      });
+
       return res.json({
-        success: verified,
-        verified,
+        success: true,
+        verified: true,
         token,
+        message: "Passkey registered successfully",
+      });
+    } catch (verificationError) {
+      console.error("Verification error:", verificationError);
+      return res.status(400).json({
+        success: false,
+        message: "Verification failed: " + verificationError.message,
       });
     }
-
-    return res.json({
-      success: verified,
-      verified,
-    });
   } catch (error) {
-    console.error(error);
+    console.error("Error in registerVerify:", error);
 
     return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Failed to verify registration: " + error.message,
     });
   }
 };
@@ -131,23 +223,33 @@ export const loginOptions = async (req, res) => {
   try {
     const { email } = req.body;
 
-    const user = await User.findOne({ email });
-
-    if (!user || user.passkeys.length === 0) {
-      return res.status(404).json({
+    if (!email) {
+      return res.status(400).json({
         success: false,
-        message: "No passkey registered",
+        message: "Email is required",
       });
     }
+
+    const user = await User.findOne({ email });
+
+    if (!user || !user.passkeys || user.passkeys.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "No passkey registered for this user",
+      });
+    }
+
+    const allowCredentials = (user.passkeys || [])
+      .filter((passkey) => passkey && passkey.credentialID)
+      .map((passkey) => ({
+        id: passkey.credentialID,
+        transports: passkey.transports || [],
+      }));
 
     const options = await generateAuthenticationOptions({
       rpID,
       userVerification: "preferred",
-
-      allowCredentials: user.passkeys.map((passkey) => ({
-        id: passkey.credentialID,
-        transports: passkey.transports,
-      })),
+      allowCredentials: allowCredentials,
     });
 
     user.currentChallenge = options.challenge;
@@ -159,18 +261,25 @@ export const loginOptions = async (req, res) => {
     });
 
   } catch (err) {
-    console.error(err);
+    console.error("Error generating authentication options:", err);
 
     res.status(500).json({
       success: false,
-      message: err.message,
+      message: "Failed to generate authentication options: " + err.message,
     });
   }
 };
 
 export const loginVerify = async (req, res) => {
   try {
-    const { email, response } = req.body;
+    const { email, response, origin: clientOrigin, latitude, longitude } = req.body;
+
+    if (!email || !response) {
+      return res.status(400).json({
+        success: false,
+        message: "Email and response are required",
+      });
+    }
 
     const user = await User.findOne({ email });
 
@@ -181,25 +290,41 @@ export const loginVerify = async (req, res) => {
       });
     }
 
+    if (!user.currentChallenge) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "No authentication challenge found. Please request authentication options first.",
+      });
+    }
+
+    const responseCredIdBase64 = Buffer.from(response.id).toString("base64");
+
     const passkey = user.passkeys.find(
-      (p) => p.credentialID === response.id
+      (p) => p.credentialID === responseCredIdBase64
     );
 
     if (!passkey) {
       return res.status(404).json({
         success: false,
-        message: "Passkey not found",
+        message: "Passkey not found for this credential",
       });
     }
+
+    const credentialIdBuffer = Buffer.from(
+      passkey.credentialID,
+      "base64"
+    );
+
+    const expectedOrigin = clientOrigin || origin;
 
     const verification = await verifyAuthenticationResponse({
       response,
       expectedChallenge: user.currentChallenge,
-      expectedOrigin: origin,
+      expectedOrigin,
       expectedRPID: rpID,
-
       credential: {
-        id: passkey.credentialID,
+        id: credentialIdBuffer,
         publicKey: passkey.publicKey,
         counter: passkey.counter,
       },
@@ -207,32 +332,65 @@ export const loginVerify = async (req, res) => {
 
     const { verified, authenticationInfo } = verification;
 
-    if (verified) {
-      passkey.counter = authenticationInfo.newCounter;
-      user.currentChallenge = undefined;
-      await user.save();
-
-      const token = jwt.sign(
-        {
-          id: user._id,
-        },
-        process.env.JWT_SECRET,
-        {
-          expiresIn: "7d",
-        }
-      );
-
-      return res.json({
-        verified: true,
-        token,
+    if (!verified || !authenticationInfo) {
+      return res.status(400).json({
+        success: false,
+        message: "Authentication could not be verified",
       });
     }
 
+    passkey.counter = authenticationInfo.newCounter;
+    user.currentChallenge = undefined;
+    await user.save();
+
+    console.log("==================================");
+    console.log("LOGIN SUCCESS");
+    console.log("Email :", user.email);
+    console.log("Role  :", user.role);
+    console.log("==================================");
+
+    // ===== JWT + SESSION =====
+    const tokenId = uuidv4();
+
+    const token = jwt.sign(
+      {
+        id: user._id.toString(),
+        role: user.role,
+        tokenId,
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "7d",
+      }
+    );
+
+    await Session.updateMany({ user: user._id }, { isCurrent: false });
+
+    const { browser, platform } = parseUserAgent(req.headers["user-agent"]);
+    const location = await reverseGeocode(latitude, longitude);
+
+    await Session.create({
+      user: user._id,
+      tokenId,
+      device: platform,
+      browser,
+      platform,
+      ip:
+        req.headers["x-forwarded-for"]?.split(",")[0] ||
+        req.socket.remoteAddress,
+      location,
+      isCurrent: true,
+    });
+
+    console.log("Generated Token:", token);
+
     return res.json({
-      verified: false,
+      success: true,
+      verified: true,
+      token,
     });
   } catch (err) {
-    console.error(err);
+    console.error("Error verifying authentication:", err);
 
     return res.status(500).json({
       success: false,

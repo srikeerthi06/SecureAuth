@@ -12,6 +12,7 @@ import dashboardRoutes from "./routes/dashboardRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import securityRoutes from "./routes/securityRoutes.js";
 import recoveryRoutes from "./routes/recoveryRoutes.js";
+import sessionRoutes from "./routes/sessionRoutes.js";
 
 const app = express();
 
@@ -29,6 +30,7 @@ app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/security", securityRoutes);
 app.use("/api/recovery", recoveryRoutes);
+app.use("/api/session", sessionRoutes);
 
 app.get("/", (req, res) => {
   res.json({

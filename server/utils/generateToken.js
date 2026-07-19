@@ -1,8 +1,12 @@
 import jwt from "jsonwebtoken";
 
-const generateToken = (id) => {
+const generateToken = (id, role, tokenId) => {
   return jwt.sign(
-    { id },
+    {
+      id,
+      role,
+      tokenId,
+    },
     process.env.JWT_SECRET,
     {
       expiresIn: "7d",

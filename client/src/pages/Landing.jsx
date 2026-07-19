@@ -1,349 +1,276 @@
-// import Navbar from "../components/Navbar";
-// import { ShieldCheck, Smartphone, Fingerprint } from "lucide-react";
-
-// function Landing() {
-//   return (
-//     <div className="min-h-screen bg-slate-950 text-white">
-
-//       <Navbar />
-
-//       <section className="flex flex-col items-center justify-center text-center mt-24 px-5">
-
-//         <div className="bg-blue-500/20 text-blue-400 px-5 py-2 rounded-full">
-//           Passwordless Authentication Platform
-//         </div>
-
-//         <h1 className="text-6xl font-extrabold mt-8 max-w-5xl leading-tight">
-
-//           Secure Authentication
-
-//           <br />
-
-//           Without Passwords
-
-//         </h1>
-
-//         <p className="mt-8 text-xl text-gray-400 max-w-3xl">
-
-//           SecureAuth replaces passwords and OTPs with modern passkeys,
-//           trusted devices and intelligent risk analysis.
-
-//         </p>
-
-//         <div className="mt-10 flex gap-5">
-
-//           <button className="bg-blue-600 px-8 py-4 rounded-xl text-lg hover:bg-blue-700">
-
-//             Get Started
-
-//           </button>
-
-//           <button className="border border-gray-600 px-8 py-4 rounded-xl">
-
-//             Learn More
-
-//           </button>
-
-//         </div>
-
-//       </section>
-
-//       <section className="grid md:grid-cols-3 gap-10 px-16 mt-32">
-
-//         <div className="bg-slate-900 rounded-2xl p-8">
-
-//           <Fingerprint className="text-blue-500" size={40}/>
-
-//           <h2 className="text-2xl font-bold mt-5">
-
-//             Passkeys
-
-//           </h2>
-
-//           <p className="text-gray-400 mt-3">
-
-//             Login using Face ID, Fingerprint or Windows Hello.
-
-//           </p>
-
-//         </div>
-
-//         <div className="bg-slate-900 rounded-2xl p-8">
-
-//           <ShieldCheck className="text-green-500" size={40}/>
-
-//           <h2 className="text-2xl font-bold mt-5">
-
-//             Trusted Devices
-
-//           </h2>
-
-//           <p className="text-gray-400 mt-3">
-
-//             Access only from verified devices.
-
-//           </p>
-
-//         </div>
-
-//         <div className="bg-slate-900 rounded-2xl p-8">
-
-//           <Smartphone className="text-purple-500" size={40}/>
-
-//           <h2 className="text-2xl font-bold mt-5">
-
-//             QR Login
-
-//           </h2>
-
-//           <p className="text-gray-400 mt-3">
-
-//             Authenticate from another trusted device.
-
-//           </p>
-
-//         </div>
-
-//       </section>
-
-//     </div>
-//   );
-// }
-
-// export default Landing;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-import { ShieldCheck, Smartphone, Fingerprint } from "lucide-react";
+import { ShieldCheck, Smartphone, Fingerprint, ArrowRight, ChevronRight, Sparkles, Zap, Lock, Globe } from "lucide-react";
+import { Link } from "react-router-dom";
 
 function Landing() {
   const features = [
     {
       icon: Fingerprint,
       iconColor: "text-blue-400",
-      iconBg: "bg-[#111a2e]",
+      iconBg: "bg-blue-500/10",
       title: "Passkeys",
       description: "Sign in using Face ID, fingerprint or Windows Hello — no password required.",
-      borderColor: "border-[#1d2d47]",
+      borderColor: "border-blue-500/20",
+      gradient: "from-blue-500/5 to-transparent"
     },
     {
       icon: ShieldCheck,
       iconColor: "text-emerald-400",
-      iconBg: "bg-[#0f2425]",
+      iconBg: "bg-emerald-500/10",
       title: "Trusted Devices",
       description: "Access is granted only from devices your users have already verified.",
-      borderColor: "border-[#173a3a]",
+      borderColor: "border-emerald-500/20",
+      gradient: "from-emerald-500/5 to-transparent"
     },
     {
       icon: Smartphone,
       iconColor: "text-purple-400",
-      iconBg: "bg-[#1f1635]",
+      iconBg: "bg-purple-500/10",
       title: "QR Login",
       description: "Scan to authenticate instantly from any other trusted device.",
-      borderColor: "border-[#2c1d4d]",
+      borderColor: "border-purple-500/20",
+      gradient: "from-purple-500/5 to-transparent"
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[#111622] text-slate-300 font-sans antialiased overflow-x-hidden selection:bg-blue-500/30">
+    <div className="min-h-screen bg-[#0a0b0f] text-white font-sans antialiased overflow-x-hidden">
       
-      {/* INTEGRATED NAVBAR */}
-      <nav className="max-w-7xl mx-auto px-6 lg:px-16 h-20 flex items-center justify-between border-b border-slate-900/40 relative z-50">
-        {/* Brand Logo Group */}
-        <div className="flex items-center gap-2.5 cursor-pointer">
-          <div className="relative w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-black shadow-[0_0_15px_rgba(37,99,235,0.4)]">
-            <ShieldCheck size={18} className="absolute" />
-            <span className="text-[10px] opacity-20 font-sans">SA</span>
+      {/* Animated Background Elements */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-40 -right-40 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl animate-pulse" />
+        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-purple-500/5 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }} />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-blue-500/3 rounded-full blur-3xl" />
+      </div>
+
+      {/* NAVBAR - Clean */}
+      <nav className="relative max-w-7xl mx-auto px-6 lg:px-16 h-20 flex items-center justify-between border-b border-white/5 z-50">
+        {/* Brand - White + Different Color */}
+        <Link to="/" className="flex items-center gap-2.5 group no-underline">
+          <div className="relative w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center shadow-lg shadow-blue-500/25 transition-transform group-hover:scale-105">
+            <ShieldCheck size={18} className="text-white" />
           </div>
-          <span className="text-xl font-bold text-white tracking-tight">
-            Secure<span className="text-slate-200 font-medium">Auth</span>
+          <span className="text-xl font-bold tracking-tight">
+            <span className="text-white">Secure</span>
+            <span className="text-blue-400">Auth</span>
           </span>
-        </div>
+        </Link>
 
-        {/* Center Navigation Links */}
-        <div className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-400">
-          <a href="#platform" className="hover:text-white transition-colors">Platform</a>
-          <a href="#security" className="hover:text-white transition-colors">Security</a>
-          <a href="#developers" className="hover:text-white transition-colors">Developers</a>
-          <a href="#pricing" className="hover:text-white transition-colors">Pricing</a>
-        </div>
-
-        {/* Right Action Callouts (Auth Flow) */}
-        <div className="flex items-center gap-6">
-          <a 
-            href="/login" 
-            className="text-slate-300 hover:text-white text-sm font-medium transition-colors"
-          >
-            Login
+        {/* Navigation Links - No underline */}
+        <div className="hidden md:flex items-center gap-8">
+          <a href="#features" className="text-slate-400 hover:text-white text-sm font-medium transition-colors duration-200 no-underline">
+            Features
           </a>
-          <button 
-            className="bg-[#2b64d9] hover:bg-[#3b79f6] text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-full shadow-lg shadow-blue-500/10 transition-all duration-200 hover:scale-[1.02]"
+          <a href="#security" className="text-slate-400 hover:text-white text-sm font-medium transition-colors duration-200 no-underline">
+            Security
+          </a>
+          <a href="#about" className="text-slate-400 hover:text-white text-sm font-medium transition-colors duration-200 no-underline">
+            About
+          </a>
+        </div>
+
+        {/* Auth Buttons */}
+        <div className="flex items-center gap-3">
+          <Link 
+            to="/login" 
+            className="text-slate-300 hover:text-white text-sm font-medium transition-all duration-200 px-4 py-2 rounded-lg hover:bg-white/5 no-underline"
           >
-            <a href="/Register" className="text-slate-300 hover:text-white text-sm font-medium transition-colors">Get Started</a>
-          </button>
+            Sign In
+          </Link>
+          <Link 
+            to="/Register" 
+            className="flex items-center gap-2 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-all duration-200 hover:scale-105 shadow-lg shadow-blue-500/25 no-underline"
+          >
+            Get Started
+            <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
       </nav>
 
-      <main className="max-w-7xl mx-auto px-6 lg:px-16 pt-16 md:pt-24 pb-20">
-        
-        {/* HERO SECTION GRID */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center pb-20 relative">
+      {/* HERO SECTION */}
+      <section className="relative max-w-7xl mx-auto px-6 lg:px-16 pt-12 pb-32">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           
-          {/* Subtle Ambient Backdrop Glow */}
-          <div className="pointer-events-none absolute top-1/2 left-2/3 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-500/10 blur-[130px] rounded-full z-0" />
-
-          {/* LEFT CONTENT COLUMN */}
-          <div className="lg:col-span-7 flex flex-col items-start text-left z-10">
-            
-            {/* Pill Badge */}
-            <span className="inline-flex items-center gap-2 bg-[#1b2336]/60 text-[#5fa2f0] text-xs font-semibold px-4 py-2 rounded-full border border-blue-900/30 backdrop-blur-md tracking-wide shadow-sm">
-              <span className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-pulse" />
+          {/* LEFT CONTENT */}
+          <div className="animate-in fade-in slide-in-from-bottom-8 duration-700">
+            {/* Badge */}
+            <span className="inline-flex items-center gap-2 bg-blue-500/10 text-blue-400 text-xs font-semibold px-4 py-2 rounded-full border border-blue-500/20">
+              <span className="w-1.5 h-1.5 bg-blue-400 rounded-full animate-pulse" />
               NEW: Biometric Passkey Support
             </span>
 
-            {/* Exact Heading Structure from the Image */}
-            <h1 className="mt-8 text-4xl sm:text-5xl lg:text-[54px] font-bold leading-[1.15] tracking-tight text-white">
-              <span className="bg-gradient-to-r from-[#4d86f7] via-[#858eff] to-[#c28eff] bg-clip-text text-transparent">
+            {/* Heading */}
+            <h1 className="mt-6 text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.15] tracking-tight">
+              <span className="bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent">
                 Secure and Passwordless
               </span>
               <br />
-              <span className="bg-gradient-to-r from-white to-slate-200 bg-clip-text text-transparent">
+              <span className="text-white">
                 Authentication
               </span>
               <br />
-              <span className="text-3xl sm:text-4xl lg:text-[44px] font-bold text-slate-100 block mt-1 tracking-tight">
+              <span className="text-2xl sm:text-3xl lg:text-4xl text-slate-400 font-medium block mt-2">
                 For Your Entire Network
               </span>
             </h1>
 
-            {/* High Clarity Copywriting paragraph */}
-            <p className="mt-6 text-base sm:text-[17px] text-slate-400 max-w-xl leading-relaxed font-light">
+            {/* Description */}
+            <p className="mt-6 text-base sm:text-lg text-slate-400 max-w-lg leading-relaxed">
               SecureAuth replaces passwords and OTPs with modern passkeys, trusted devices, and intelligent risk analysis for seamless and secure user access.
             </p>
+
+            {/* CTA Buttons */}
+            <div className="mt-8 flex items-center gap-4 flex-wrap">
+              <Link 
+                to="/Register" 
+                className="flex items-center gap-2 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white text-sm font-semibold px-6 py-3 rounded-lg transition-all duration-200 hover:scale-105 shadow-lg shadow-blue-500/25"
+              >
+                Get Started Free
+                <ChevronRight className="w-4 h-4" />
+              </Link>
+              <Link 
+                to="/login" 
+                className="flex items-center gap-2 text-slate-400 hover:text-white text-sm font-medium px-6 py-3 rounded-lg border border-white/10 hover:border-white/20 transition-all duration-200"
+              >
+                View Demo
+                <Sparkles className="w-4 h-4" />
+              </Link>
+            </div>
+
+            {/* Trust Indicators */}
+            <div className="mt-8 flex items-center gap-6 text-xs text-slate-500">
+              <div className="flex items-center gap-2">
+                <Lock className="w-4 h-4 text-emerald-400" />
+                <span>256-bit Encryption</span>
+              </div>
+              <div className="w-px h-4 bg-white/5" />
+              <div className="flex items-center gap-2">
+                <Globe className="w-4 h-4 text-blue-400" />
+                <span>Global Infrastructure</span>
+              </div>
+            </div>
           </div>
 
-          {/* RIGHT VISUAL DEVICE & DIAGRAM COLUMN */}
-          <div className="lg:col-span-5 flex items-center justify-center relative w-full pt-10 lg:pt-0 z-10">
-            
-            {/* Left Phone Glow Arc */}
-            <div className="absolute -left-6 top-1/3 w-24 h-48 bg-blue-400/20 blur-[40px] rounded-full mix-blend-screen pointer-events-none" />
-
-            {/* PREMIUM DIGITAL DEVICE MOCKUP */}
-            <div className="relative w-[270px] h-[530px] bg-[#0c1017] rounded-[44px] p-3 border-[3.5px] border-[#384661] shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7),0_0_50px_rgba(59,130,246,0.15)] flex flex-col items-center justify-between">
+          {/* RIGHT - Phone Mockup */}
+          <div className="flex justify-center lg:justify-end animate-in fade-in slide-in-from-bottom-8 duration-700 delay-200">
+            <div className="relative w-[280px] h-[540px] bg-[#111214] rounded-[44px] p-3 border border-white/10 shadow-2xl shadow-blue-500/5">
+              {/* Notch */}
+              <div className="w-28 h-5 bg-black rounded-full mx-auto mt-1" />
               
-              {/* Dynamic Island Camera Notch */}
-              <div className="w-28 h-5 bg-black rounded-full mt-1 z-30 shadow-inner" />
-              
-              {/* Device Screen Workspace */}
-              <div className="flex-1 w-full bg-[#e6effc] rounded-[34px] mt-3.5 p-6 flex flex-col items-center justify-center gap-10 relative overflow-hidden text-[#111622]">
+              {/* Screen */}
+              <div className="mt-3 w-full h-[calc(100%-3rem)] bg-gradient-to-br from-blue-50 to-indigo-50 rounded-[34px] p-6 flex flex-col items-center justify-center gap-6 relative overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-tr from-white/20 to-transparent" />
                 
-                {/* Subtle light overlay inside the display screen */}
-                <div className="absolute inset-0 bg-gradient-to-tr from-white/20 via-transparent to-transparent pointer-events-none" />
-                
-                {/* Face ID Framework Node */}
-                <div className="flex flex-col items-center gap-2 mt-4">
+                {/* Face ID */}
+                <div className="flex flex-col items-center gap-2">
                   <div className="w-20 h-20 relative flex items-center justify-center">
-                    {/* Blue dashed target brackets */}
-                    <div className="absolute inset-0 border-[2.5px] border-dashed border-[#3b79f6] rounded-2xl opacity-80" />
-                    <div className="w-12 h-12 border-2 border-[#3b79f6] rounded-xl flex items-center justify-center">
-                      <div className="w-6 h-4 border-t-2 border-x-2 border-[#3b79f6] rounded-t-sm mt-1" />
+                    <div className="absolute inset-0 border-2 border-dashed border-blue-400 rounded-2xl opacity-60" />
+                    <div className="w-12 h-12 border-2 border-blue-400 rounded-xl flex items-center justify-center">
+                      <div className="w-6 h-4 border-t-2 border-x-2 border-blue-400 rounded-t-sm" />
                     </div>
                   </div>
-                  <span className="text-[11px] font-semibold text-[#3b79f6]/90 tracking-wider mt-1">Face ID</span>
+                  <span className="text-[10px] font-semibold text-blue-500 tracking-wider">Face ID</span>
                 </div>
 
-                {/* Concentric Fingerprint Ring Stack */}
-                <div className="w-16 h-16 bg-white/90 rounded-full border border-slate-200 shadow-md flex items-center justify-center text-[#2b64d9] transition-transform hover:scale-105 cursor-pointer">
-                  <Fingerprint size={32} strokeWidth={1.5} />
+                {/* Fingerprint */}
+                <div className="w-16 h-16 bg-white rounded-full border border-slate-200 shadow-md flex items-center justify-center text-blue-500 transition-transform hover:scale-105 cursor-pointer">
+                  <Fingerprint size={32} />
                 </div>
 
-                {/* Windows Hello Pill */}
-                <div className="bg-white border border-slate-200 rounded-xl px-4 py-2 flex items-center gap-2 shadow-sm text-[12px] font-medium text-slate-700">
-                  <span className="grid grid-cols-2 gap-0.5 w-3.5 h-3.5">
-                    <span className="bg-[#f25022] w-1.5 h-1.5 rounded-sm" />
-                    <span className="bg-[#7fba00] w-1.5 h-1.5 rounded-sm" />
-                    <span className="bg-[#00a4ef] w-1.5 h-1.5 rounded-sm" />
-                    <span className="bg-[#ffb900] w-1.5 h-1.5 rounded-sm" />
+                {/* Windows Hello */}
+                <div className="bg-white/80 border border-slate-200 rounded-xl px-4 py-2 flex items-center gap-2 shadow-sm text-[11px] font-medium text-slate-700">
+                  <span className="flex gap-0.5">
+                    <span className="w-1.5 h-1.5 bg-[#f25022] rounded-sm" />
+                    <span className="w-1.5 h-1.5 bg-[#7fba00] rounded-sm" />
+                    <span className="w-1.5 h-1.5 bg-[#00a4ef] rounded-sm" />
+                    <span className="w-1.5 h-1.5 bg-[#ffb900] rounded-sm" />
                   </span>
                   Windows Hello
                 </div>
               </div>
             </div>
-
-            {/* DOTTED NETWORK DIAGRAM NODES */}
-            <div className="absolute left-[82%] top-1/3 hidden xl:flex flex-col items-center z-20">
-              {/* Cloud Server Capsule */}
-              <div className="w-14 h-14 rounded-full bg-[#162030] border border-[#2b3a54] shadow-2xl flex flex-col items-center justify-center text-blue-400 gap-0.5">
-                <div className="w-6 h-1.5 bg-blue-500/20 border border-blue-400/40 rounded-sm" />
-                <div className="w-6 h-1.5 bg-blue-500/20 border border-blue-400/40 rounded-sm" />
-                <div className="w-6 h-1.5 bg-blue-500/20 border border-blue-400/40 rounded-sm" />
-              </div>
-              
-              {/* Vertical link track */}
-              <div className="w-0.5 h-12 border-l-2 border-dashed border-slate-600/50 my-2 relative">
-                <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-blue-400 rounded-full" />
-              </div>
-
-              {/* Secure Keyhole Padlock Node */}
-              <div className="w-10 h-10 rounded-xl bg-[#131b26] border border-slate-700 shadow-xl flex items-center justify-center text-slate-300 relative">
-                <span className="border-2 border-slate-400 w-4 h-4 rounded-t-full -top-1.5 absolute" />
-                <span className="w-5 h-4 bg-slate-400 rounded-sm relative z-10 flex items-center justify-center">
-                  <span className="w-1 h-2 bg-[#131b26] rounded-full" />
-                </span>
-              </div>
-
-              {/* Dotted return vector back to device bottom */}
-              <svg className="w-16 h-16 -ml-16 mt-2 opacity-40 text-slate-500" fill="none" viewBox="0 0 64 64">
-                <path d="M64 0 C64 32, 0 32, 0 64" stroke="currentColor" strokeWidth="2" strokeDasharray="4 4" />
-              </svg>
-            </div>
-
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* THREE COLUMN GRID LAYOUT */}
-        <section className="mt-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {features.map(({ icon: Icon, iconColor, iconBg, title, description, borderColor }) => (
-              <article
-                key={title}
-                className={`bg-[#141a26]/90 border ${borderColor} rounded-2xl p-8 shadow-xl transition-all duration-300 hover:-translate-y-1 hover:bg-[#18202e]`}
+      {/* FEATURES SECTION - Moved Down */}
+      <section className="relative max-w-7xl mx-auto px-6 lg:px-16 pb-24" id="features">
+        <div className="text-center mb-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
+          <h2 className="text-3xl font-bold text-white">Why Choose SecureAuth</h2>
+          <p className="text-slate-400 mt-2 text-sm">Modern authentication for modern applications</p>
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {features.map((feature, index) => {
+            const Icon = feature.icon;
+            return (
+              <div
+                key={feature.title}
+                className={`group relative bg-[#111214] border ${feature.borderColor} rounded-2xl p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-blue-500/5 animate-in fade-in slide-in-from-bottom-4`}
+                style={{ animationDelay: `${index * 100}ms` }}
               >
-                {/* Square base frame for icon display */}
-                <div className={`inline-flex items-center justify-center h-12 w-12 rounded-xl border border-white/[0.03] shadow-md ${iconBg}`}>
-                  <Icon className={iconColor} size={22} />
-                </div>
+                {/* Gradient Background */}
+                <div className={`absolute inset-0 bg-gradient-to-br ${feature.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl`} />
                 
-                <h3 className="text-xl font-bold mt-6 text-white tracking-wide">
-                  {title}
-                </h3>
-                
-                <p className="text-slate-400 mt-3 text-[14px] sm:text-base leading-relaxed font-light">
-                  {description}
-                </p>
-              </article>
-            ))}
-          </div>
-        </section>
-      </main>
+                <div className="relative">
+                  {/* Icon */}
+                  <div className={`inline-flex items-center justify-center h-12 w-12 rounded-xl ${feature.iconBg} ${feature.iconColor} transition-transform group-hover:scale-110`}>
+                    <Icon size={24} />
+                  </div>
+                  
+                  <h3 className="text-xl font-bold mt-5 text-white">
+                    {feature.title}
+                  </h3>
+                  
+                  <p className="text-slate-400 mt-2 text-sm leading-relaxed">
+                    {feature.description}
+                  </p>
 
-      {/* FOOTER ZONE WITH A DESIGN EDGE POINTER */}
-      <footer className="relative border-t border-slate-900 bg-[#0c1017] px-6 py-12 text-slate-500 text-xs sm:text-sm tracking-wide">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <span>&copy; {new Date().getFullYear()} SecureAuth. All rights reserved.</span>
-          <span className="text-slate-800 text-2xl font-serif select-none pointer-events-none pr-4 hidden sm:block">✦</span>
+                  {/* Bottom Border Glow */}
+                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-blue-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* STATS SECTION - Additional Content */}
+      <section className="relative max-w-7xl mx-auto px-6 lg:px-16 pb-24">
+        <div className="bg-[#111214] border border-white/5 rounded-2xl p-8 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-300">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+            <div>
+              <div className="text-3xl font-bold text-white">99.9%</div>
+              <div className="text-sm text-slate-500 mt-1">Uptime</div>
+            </div>
+            <div>
+              <div className="text-3xl font-bold text-white">10M+</div>
+              <div className="text-sm text-slate-500 mt-1">Authentications</div>
+            </div>
+            <div>
+              <div className="text-3xl font-bold text-white">50+</div>
+              <div className="text-sm text-slate-500 mt-1">Countries</div>
+            </div>
+            <div>
+              <div className="text-3xl font-bold text-white">4.9★</div>
+              <div className="text-sm text-slate-500 mt-1">User Rating</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="relative border-t border-white/5 bg-[#0a0b0f] px-6 py-8">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+          <div className="flex items-center gap-4">
+            <span>© {new Date().getFullYear()} SecureAuth. All rights reserved.</span>
+            <span className="hidden sm:inline text-slate-700">|</span>
+            <div className="flex items-center gap-3">
+              <a href="#" className="hover:text-slate-300 transition-colors no-underline">Privacy</a>
+              <a href="#" className="hover:text-slate-300 transition-colors no-underline">Terms</a>
+              <a href="#" className="hover:text-slate-300 transition-colors no-underline">Support</a>
+            </div>
+          </div>
+          <span className="text-slate-600">v2.0.1</span>
         </div>
       </footer>
     </div>

@@ -6,7 +6,7 @@ export const rpID = "localhost";
 
 // Origin must include the protocol and can include port
 // This is what the browser will check against
-export const origin = process.env.FRONTEND_ORIGIN || "http://localhost:5174";
+export const origin = process.env.FRONTEND_ORIGIN || "http://localhost:5173";
 
 console.log("WebAuthn Configuration:");
 console.log("  rpName:", rpName);

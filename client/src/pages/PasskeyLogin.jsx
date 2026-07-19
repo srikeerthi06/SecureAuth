@@ -45,9 +45,12 @@ function PasskeyLogin() {
 
       // 1. Get authentication options
       const { data } = await getAuthenticationOptions(email);
-
+      console.log("Authentication Options:", data);
+      console.log("Options JSON:", data.options);
       // 2. Open Windows Hello
-      const authResp = await startAuthentication(data.options);
+      const authResp = await startAuthentication({
+        optionsJSON: data.options,
+      });
 
       // 3. Get device location (best-effort, falls back gracefully if denied)
       const coords = await getCoordinates();

@@ -264,5 +264,5 @@ export const deleteUser = async (req, res) => {
       success: false,
       message: "Unable to delete user",
     });
-  }
+  } 
 };
